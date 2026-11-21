@@ -76,7 +76,7 @@ async def help(message, param):
         for command, game in dice_sets.items():
             names = ' or '.join('!' + name for name in [command] + game.get('aliases', []))
             lines.append(f'{names} - Roll {game["name"]} dice. Use !help {command} for details.')
-        lines.extend(['!stats - Server roll overview. Use !stats help for filters and reports.',
+        lines.extend(['!stats - Dice stats: !stats hq, !stats me, !stats top, !stats recent. Use !stats help for more.',
                       'Use !help command for specific command information.'])
         await send_text(message, '\n'.join(lines))
     elif param in ('roll', 'dice'):
@@ -84,7 +84,7 @@ async def help(message, param):
     elif resolve_game(param) is not None:
         await send_text(message, generate_help(param))
     elif param == 'stats':
-        await message.channel.send('Use !stats for a server overview or !stats help for game/player filters, face breakdowns, history, and CSV exports.')
+        await message.channel.send('Try !stats, !stats hq, !stats me, !stats top, !stats recent, or !stats activity. Use !stats help for filters and examples.')
     elif param != 'setup':
         await message.channel.send('No help is available for that command. Use !help for the command list.')
 

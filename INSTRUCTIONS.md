@@ -435,9 +435,9 @@ and average dice per command, and can add numeric values in `dice.json`.
 !stats descentdice
 ```
 
-Statistics are scoped to the current Discord server. They show command
-counts, dice counts, average dice per command, counts/percentages by dice
-type and face, and totals/averages per command for configured numeric values.
+Statistics are scoped to the current Discord server. They show roll and dice
+counts, face percentages against expected odds, symbol totals and averages,
+player ranks, recent rolls, and daily activity. See the statistics section below.
 Regular dice include each die's numeric value. Board game aliases resolve to
 the same canonical game. Definition snapshots preserve historical weights
 and result values when metadata changes.
@@ -632,417 +632,151 @@ Restart to refresh the expanded slash-command channel picker.
 
 ## Comprehensive statistics commands and reports
 
-Statistics are available to ordinary server members. They never read another
-server's history. Run `!stats` for a friendly overview or use `/stats` for
-Discord's guided command fields. `!stats help` lists reports and examples.
+Statistics are available to ordinary server members and never read another
+server's history. Run `!stats` for an overview, `!stats help` for a short
+reference, or `/stats` for Discord's guided fields.
 
 ### Quick start
 
 ```text
 !stats
-!stats hqroll
+!stats hq
+!stats hq white month
 !stats me
-!stats faces hqroll week
-!stats values oqroll month
-!stats compare hqroll type:white
-!stats leaderboard week
-!stats recent me
+!stats top week
+!stats recent here
+!stats activity
 ```
-
-Long reports have Previous/Next buttons, usable by the person who requested
-the report. Other users can request their own report. Buttons expire after
-three minutes; run the command again to refresh it. Reports show their
-filters, command/dice/player counts, average dice per command, and recorded
-start/end timestamps. Discord displays timestamps in the viewer's local time.
 
 ### Reports
 
-| Command | What it shows | When to use it |
-|---|---|---|
-| `!stats` / `!stats overview` | Server activity grouped by game | See what everyone is playing |
-| `!stats hqroll` / `!stats summary hqroll` | Game totals, averages, and numeric result totals | Get a quick game summary |
-| `!stats faces hqroll` | Every recorded face's count and percentage within its dice type | Examine face frequencies |
-| `!stats values hqroll` | Symbol totals, average per selected command, average per selected die | Inspect skulls, shields, damage, or other metadata values |
-| `!stats compare hqroll` | Actual face percentages, expected percentages, difference in percentage points | Compare recorded results with configured face weights |
-| `!stats recent hqroll` | Latest 20 individual results with player, time, dice type, and modifier | Review recent activity |
-| `!stats leaderboard` | Top 25 players ranked by recorded command count, plus dice count | Compare activity, not luck |
-| `!stats daily` | Command/dice counts by UTC day, newest first, up to 90 dates | See activity over time |
-| `!stats export hqroll` | CSV with up to 1,000 newest individual die records | Analyze or save a selection externally |
-| `!stats help` | Report/filter instructions and examples | Find a command |
+| Command | What it shows |
+|---|---|
+| `!stats` | Server totals, first/last roll, and games ranked with bars |
+| `!stats hq` | Game card: each face's count, rolled % and expected %, then symbol totals and averages per roll |
+| `!stats me` / `!stats @name` | Player card: rank among players, favorite game, last roll, rolls per game |
+| `!stats top` | Top 25 players by rolls, with medals and your own rank if you are not listed |
+| `!stats recent` | The latest 10 rolls, one line per roll, such as `3 white → Skull ×2, White shield` |
+| `!stats activity` | Rolls per UTC day as a bar chart, quiet days included. Defaults to the last 14 days |
+| `!stats export hq` | CSV with up to 1,000 newest individual die records |
+| `!stats help` | The short reference |
 
-Standard dice use `roll`, `dice`, or `standard`. Board game commands and their
-aliases work, for example `hqroll`, `hqdice`, `drgroll`, or `oqroll`.
-`hqmove` is a separate movement statistics category. Omit the game for a
-server-wide view where appropriate.
+The older names still work: `summary`, `faces`, `values` and `compare` open
+the game card, `leaderboard` opens top, `daily` opens activity, and `log`
+opens recent.
+
+Games accept their short names (`hq`, `descent`, `doom`, `drg`, `oq`, `sc`),
+full commands and aliases (`hqroll`, `hqr`, `drgroll`), and `roll`, `dice` or
+`standard` for standard dice. `hqmove` is its own movement category.
 
 ### Filters: combine them in any order
 
-| Filter | Meaning | Example |
-|---|---|---|
-| `me` | Only your rolls | `!stats me month` |
-| `@player` | Only that player's rolls in this server | `!stats hqroll @player week` |
-| `here` | Only the current channel | `!stats recent here` |
-| `#channel` | Only that server channel | `!stats leaderboard #games month` |
-| `today` | Since midnight UTC | `!stats today` |
-| `week` | Rolling last 7 days | `!stats hqroll week` |
-| `month` | Rolling last 30 days | `!stats values hqroll month` |
-| `7d`, `30d`, etc. | Rolling last N days (1-9999) | `!stats faces drgroll 14d` |
-| `all` | All retained history; this is the default | `!stats hqroll all` |
-| `since:YYYY-MM-DD` | From that date at midnight UTC | `!stats hqroll since:2026-10-01` |
-| `until:YYYY-MM-DD` | Through the entire selected UTC date | `!stats hqroll until:2026-10-31` |
-| `type:white` | Only that dice type, for a selected game | `!stats compare hqroll type:white` |
+| Filter | Meaning |
+|---|---|
+| `me`, `@player` | Only that player's rolls |
+| `here`, `#channel` | Only that channel |
+| `today` | Since midnight UTC |
+| `week`, `month`, `30d` | Rolling last 7, 30, or N days (1-9999) |
+| `all` | All retained history (the default, except activity) |
+| `2026-10` | That calendar month |
+| `2026-10-05` | That single day |
+| `2026-10-01..2026-10-31` | Those dates, both included |
+| `white`, `black`, `d20`, ... | One dice type of the chosen game; aliases such as `dew` work |
 
-Use actual Discord mentions for players and channels. Plain display names
-are ambiguous and are not accepted. Choose one game, user, channel, and view
-per request. Choose a duration OR explicit dates, not both. Dice type aliases
-are normalized automatically (for example HeroQuest `type:dew` uses `gen24`).
-For standard dice use `type:d6`, `type:d20`, etc. A dice-type filter requires
-a game. With this filter, command counts mean commands containing that type,
-and dice counts include only matching dice.
-
-Combined examples:
+`since:YYYY-MM-DD`, `until:YYYY-MM-DD` and `type:white` still work. Use
+real Discord mentions for players and channels, because plain names are
+ambiguous. Choose one game, player, channel, dice type, and date range per
+report. A typo gets a suggestion, such as `Did you mean hqroll`.
 
 ```text
-!stats faces hqroll me week type:white
-!stats values oqroll @player month
-!stats compare drgroll type:red 30d
-!stats recent here me
-!stats export descentdice since:2026-10-01 until:2026-10-31
+!stats hq white me week
+!stats roll d20 2026-10
+!stats top #games month
+!stats recent @player
+!stats export descent 2026-10-01..2026-10-31
 ```
 
 ### Guided slash command
 
-Select `/stats` and choose named fields:
+`/stats` offers these fields:
 
-- `view`: overview, summary, faces, values, compare, recent, leaderboard,
-  daily, export, or help.
-- `game`: a game command such as `hqroll`, or `roll` for standard dice.
-- `player`: an optional member picker.
-- `channel`: an optional text, voice, stage, or thread channel picker.
-- `days`: optional rolling number of days.
-- `dice_type`: optional type or alias; choose a game too.
-- `private`: set to true to make the report visible only to you.
+- `view`: Overview, Game card, Player card, Top rollers, Recent rolls,
+  Activity, Export CSV, or Help.
+- `game`: autocompletes from the installed games.
+- `player` and `channel`: Discord pickers.
+- `days`: a rolling number of days.
+- `dice_type`: autocompletes from the selected game's dice types.
+- `private`: shows the report only to you.
 
-Examples: `/stats view:faces game:hqroll days:7 dice_type:white` or
-`/stats view:summary game:oqroll player:@player private:true`.
-Use prefix commands for exact since/until date ranges. Slash reports respect
-the configured spam protection. Selecting a game with the default overview
-produces that game's summary.
+With the default Overview view, choosing a game opens its game card and
+choosing a player opens their player card. Use prefix commands for calendar
+months and exact date ranges. Slash reports respect the configured spam
+protection.
 
-### Understanding the numbers
+### Reading the reports
 
-A command rolling five dice contributes one command and five individual die
-results. Face percentages use the selected dice type as the denominator.
-Numeric values come from the `values` captured with each die result. Totals
-and averages preserve historical values rather than rewriting older rolls
-when metadata changes. Missing numeric values in older history are not
-backfilled; averages describe recorded values across the selected dice and
-commands. Standard numeric result totals exclude the command modifier; the
-modifier is included in recent/export records for separate analysis.
+Each report shows its title (game, player, or report name) and an italic
+scope line, such as `White dice · #dungeon · Last 7 days`. Timestamps use
+Discord's format, so viewers see their own local time. Long reports have
+Previous/Next buttons for the requester; they expire after three minutes.
 
-Expected percentages in comparison reports use each roll's historical
-weight definition. For example, standard white HeroQuest skulls have a 3/6
-expected frequency. Different definitions are weighted by how many dice were
-actually rolled under each definition. Comparisons include faces with zero
-observations. Differences are descriptive; small samples can vary widely
-and this report is not a statistical fairness test.
+A roll is one dice command. One roll of five dice adds one roll and five
+dice. With a dice type filter, rolls count commands containing that type and
+dice count only matching dice.
 
-Leaderboard results measure activity, never luck or skill. All reports cover
-only this server, only retained history, and only rolls successfully saved.
-Disabled logging and database outages create gaps. Retention deletion changes
-report totals. A report with no matches explains how to widen the filters.
+**Game card.** On the game-wide card, matching faces from all variants are
+combined. For example, HeroQuest skulls from white, black and green dice share
+one row. Double faces stay separate. Percentages use all selected dice of the
+game, and standard dice get one table per die size. Add a dice type to see one
+variant. Expected percentages use the dice definition saved with each roll,
+weighted by the dice actually rolled. Small samples vary widely, so this is
+not a fairness or luck test. Symbol totals count every symbol on a face, so a
+double skull adds two skulls. For standard dice, `Dice total` is the sum of
+the dice before modifiers.
+
+**Top and player cards** measure activity, never luck or skill. Players with
+equal roll counts share a rank.
+
+**Recent** lists the dice in each roll and its faces. Standard rolls show the
+total including the modifier, unless a dice type filter hides some of the
+dice.
 
 ### CSV exports and limits
 
-Exports require the bot's Attach Files permission. CSV columns include roll
-ID, UTC timestamp, current player name, channel ID, game, modifier, die index, dice type,
-face ID, and values JSON. Each row is one die, so a capped export may include
-only part of its oldest roll. Exports preserve formulas as literal text to
-avoid spreadsheet execution. They are capped at 1,000 rows to keep downloads
-manageable; narrow filters when more history exists. A private slash export
-is visible only to its requester.
+Exports need the bot's Attach Files permission. Columns are roll ID, UTC
+timestamp, current player name, channel ID, game, modifier, die index, dice
+type, face ID, and values JSON. Each row is one die, and exports stop at
+1,000 rows, so a capped export may include only part of its oldest roll.
+Cells that look like formulas are escaped. A private slash export is visible
+only to its requester.
 
-Detailed reports aggregate history in MariaDB instead of loading every die.
-An unusually large number of historical face/metadata variations asks you
-to narrow the game/date filters. Statistics are read-only and never change
-settings or send dddice rolls. Database failures return a clear unavailable
-message while ordinary rolling can continue.
+All output uses current server display names, never user IDs. Departed or
+unavailable members show a placeholder. Reports cover only this server, only
+retained history, and only rolls saved successfully, so disabled logging and
+database outages leave gaps. Statistics are read-only.
 
 ### Deployment
 
-Restart the bot after updating this code to register `/stats` in connected
-servers. Existing database tables are reused; no history migration or
-schema change is required for these reports. Refresh Discord if the command
-picker is stale. The bot needs Embed Links for the report cards and Attach
-Files for CSV exports.
-
-
-### Detailed walkthrough: server overview
-
-**Commands:** `!stats`, `!stats overview`, or `/stats view:overview`.
-
-Use this first when you do not know which game to investigate. It lists each
-game represented in the selected history, ordered by command activity. The
-header shows recorded command count, total individual dice, distinct players,
-and the average dice per selected command. The range below it describes the
-oldest and newest matching records, not necessarily the requested boundaries.
-
-```text
-!stats
-!stats overview week
-!stats me
-!stats overview #games month
-```
-
-`!stats me` is an overview across your games. `!stats here` is an overview
-of the current channel. A game may not appear because nobody rolled it,
-logging was off, recording failed, a filter excluded it, or history was purged.
-An omitted game does not mean that its dice command is unavailable.
-
-### Detailed walkthrough: game summary
-
-**Commands:** `!stats hqroll`, `!stats summary hqroll`, or
-`/stats view:summary game:hqroll`.
-
-Use a summary for totals without a long face-by-face table. In addition to
-activity counts, it lists each recorded numeric result key, total, average
-per selected command, and average per selected die. HeroQuest can show skulls,
-white shields, and black shields; other games use their configured values.
-
-```text
-!stats hqroll
-!stats summary oqroll me month
-!stats summary roll type:d20 week
-!stats hqmove here
-```
-
-For standard rolls, `value` is the sum of the individual dice before modifiers.
-For movement dice, `movement` is the sum of their recorded numeric outcomes.
-A summary is not a count of wins, combat hits, or damage actually applied:
-the bot does not know game state, target defense, or how a result was used.
-
-### Detailed walkthrough: faces
-
-**Command:** `!stats faces <game>` or `/stats view:faces game:<game>`.
-
-Use this to see how often each pictured result appeared. Results are grouped
-by game, dice type, and recorded face ID. Each percentage uses the number of
-selected dice of that same type, not all dice in the entire report.
-
-```text
-!stats faces hqroll type:white
-!stats faces descentdice type:red me 30d
-!stats faces roll type:d6
-!stats faces oqroll #games week
-```
-
-If white HeroQuest dice were rolled 100 times and skull appeared 48 times,
-its observed frequency is 48%. Rolling some blue dice does not change that
-white-die percentage. Repeated physical sides with the same image are one
-result category: three skull sides do not create three separate rows.
-
-The faces view displays observed outcomes. For expected faces that have not
-appeared at all, use the comparison report; it includes zero-observation faces.
-
-### Detailed walkthrough: numeric values
-
-**Command:** `!stats values <game>` or `/stats view:values game:<game>`.
-
-Use this to aggregate symbols or quantities rather than image filenames.
-The keys come from the `values` saved with each result. A face may contribute
-to multiple keys, and a double symbol may contribute 2 rather than 1.
-
-```text
-!stats values hqroll type:white me week
-!stats values oqroll month
-!stats values descentdice 14d
-!stats values drgroll here
-```
-
-For OrcQuest, the configured keys can combine die colors into result types
-such as yellow attack or orange defend. The actual totals follow your current
-and historical definitions; the report does not infer missing values from
-a filename. A blank result can be counted explicitly if its definition has
-a numeric blank key.
-
-Worked example: two recorded HeroQuest commands contain five selected dice
-in total, and their recorded results contribute three skulls. The report
-shows 3 skulls total, 1.50 skulls per command, and 0.60 skulls per die.
-
-With `type:white`, only white dice contribute to the die denominator and
-numeric totals; only commands containing white dice contribute to the command
-denominator. Older rolls with missing numeric metadata are not backfilled.
-Averages include those records in the denominator, so use dates starting
-after metadata was populated if you need a consistently annotated sample.
-
-### Detailed walkthrough: observed versus expected
-
-**Command:** `!stats compare <game>` or `/stats view:compare game:<game>`.
-
-Use this when you want to compare face frequencies with the configured dice
-weights. Each row shows observed count/percentage, expected percentage, and
-the difference expressed in percentage points. Positive means that face
-appeared more often than its weighted expectation; negative means less often.
-
-```text
-!stats compare hqroll type:white
-!stats compare doomroll type:black month
-!stats compare roll type:d20 me 30d
-```
-
-Example: expected skull frequency is 50%, observed is 55%, and the displayed
-difference is +5 percentage points. It is not a statement that the player
-was 5% luckier, nor that the random generator is biased.
-
-The report uses definition snapshots saved with the rolls. If a face's weight
-changed, expected counts from the old and new definitions are combined in
-proportion to how many selected dice used each version. A 3/6 skull result
-and a 4/6 skull result therefore retain their separate historical expectations.
-
-Small samples are noisy. This report supplies descriptive comparisons only;
-it does not calculate p-values, confidence intervals, or prove fairness.
-
-### Detailed walkthrough: recent results
-
-**Command:** `!stats recent` or `/stats view:recent`.
-
-Use this to check recent recorded outcomes and identify the player/time.
-It returns up to 20 individual dice results, newest commands first. Each
-line includes the recorded timestamp, player, game, dice type, face, die
-position, and command modifier. A six-dice command can contribute six lines.
-The modifier is shown on every line for that command; do not add it once
-for every die when reconstructing the command total.
-
-```text
-!stats recent
-!stats recent me here
-!stats recent hqroll @player week
-```
-
-The limit is on individual dice, not commands. At the oldest edge, the report
-can contain only part of a command. Use an export for a larger result set.
-Recent results are database history, not a replay of Discord messages.
-
-### Detailed walkthrough: leaderboard
-
-**Command:** `!stats leaderboard` or `/stats view:leaderboard`.
-
-Use this to see the most active rollers, ranked by recorded command count.
-The report includes up to 25 users and shows their selected command and dice
-counts. Ties are ordered by user ID; a rank is an activity ranking only.
-
-```text
-!stats leaderboard
-!stats leaderboard hqroll week
-!stats leaderboard here month
-```
-
-Filtering a leaderboard to `me` or one player produces a one-person ranking.
-For competition across players, leave the player filter empty. Leaderboard entries use current server display names, fetching members when
-they are not cached. Users who left are labeled Former member, and lookup
-failures are labeled Unavailable member. User IDs are not displayed.
-
-### Detailed walkthrough: daily activity
-
-**Command:** `!stats daily` or `/stats view:daily`.
-
-Use this to see how activity is distributed over calendar dates. It lists
-up to 90 dates with matching records, newest first, with command and dice
-counts for each UTC date. Zero-activity dates are not inserted into the table.
-
-```text
-!stats daily week
-!stats daily hqroll me month
-!stats daily since:2026-10-01 until:2026-10-31
-```
-
-A UTC date can differ from your local calendar date near midnight. Individual
-Discord timestamps elsewhere in a report still display in your viewer's
-local timezone. `week` is a rolling seven-day interval, not the current
-Monday-to-Sunday calendar week; `month` is a rolling thirty-day interval.
-
-### Detailed walkthrough: CSV export
-
-**Command:** `!stats export <game>` or `/stats view:export`.
-
-Use an export for a spreadsheet, backup of a selection, or external analysis.
-It creates a UTF-8 CSV attachment with up to 1,000 newest individual dice.
-This is a filtered data export, not a full database backup.
-
-```text
-!stats export hqroll me week
-!stats export roll type:d20 #games
-!stats export oqroll since:2026-10-01 until:2026-10-31
-```
-
-| CSV column | Meaning |
-|---|---|
-| `roll_id` | Database command record ID; group matching IDs into one command |
-| `time_utc` | Recorded command timestamp in UTC |
-| `player_name` | Current server display name of the roller, or a departed/unavailable member label |
-| `channel_id` | Discord channel ID where the roll occurred |
-| `game` | Canonical game key, such as hqdice or standard |
-| `modifier` | Command-level modifier; count it once per roll_id |
-| `die_index` | Zero-based position of the individual die within the command |
-| `dice_type` | Canonical dice type after resolving aliases |
-| `face` | Recorded face ID, normally the image filename or numeric face |
-| `values_json` | JSON object containing that die's recorded statistic values |
-
-A five-dice command has five rows sharing `roll_id`. To count commands in a
-spreadsheet, count distinct roll IDs rather than CSV rows. To reconstruct a
-standard final total, sum its individual `value` fields and add the shared
-modifier once. A capped export's oldest command may be incomplete: narrow
-the date filters if you need the entire command at that boundary.
-
-Exports carry current player names and channel IDs from the selected server. Use
-`/stats view:export private:true` if you do not want the attachment posted
-for other channel members. CSV formula-looking cells are prefixed so a
-spreadsheet treats them as literal text.
-
-### Detailed walkthrough: help
-
-**Commands:** `!stats help`, `/stats view:help`, or `!help stats`.
-
-Use the first two for the full quick reference. `!help stats` gives a short
-pointer to the reports. No game, player, or date filter is needed for help.
-The slash help view ignores optional report filters.
+Restart the bot after updating to re-register `/stats` and its autocomplete.
+No database migration is needed. The bot needs Embed Links for report cards
+(without it, reports fall back to plain text) and Attach Files for exports.
 
 ### Troubleshooting statistics
 
 | Symptom | What to do |
 |---|---|
-| No recorded rolls match | Remove player/channel/type filters, try all retained history, and verify logging was enabled when the rolls occurred |
-| A familiar face has no numeric values | Historical metadata may have omitted values; add values for future rolls and filter to a consistently annotated date range |
+| No rolls found | Drop player/channel/type filters, try `all`, and check that logging was on when the rolls happened |
+| "I don't know ..." | Use the suggested word, or check `!stats help`; mention players with @ and channels with # |
+| A dice type is rejected | Choose a game first, then one of its dice types or aliases |
+| Invalid or conflicting dates | Use `2026-10`, `2026-10-05`, or `2026-10-01..2026-10-31`, and choose only one date range |
+| A face has no symbol totals | Older metadata may lack values; add values for future rolls |
 | Totals shrank | A moderator may have enabled retention or shortened its age threshold |
-| Plain player/channel name is rejected | Use a real Discord mention or the slash command's picker |
-| A dice type is rejected | Choose a game and use one of its current canonical types or aliases |
-| Invalid date or conflicting dates | Use YYYY-MM-DD; choose either a duration or since/until, and make the end date no earlier than the start |
 | CSV export fails | Give the bot Attach Files permission in the response channel |
-| Cards have no pagination | Give the bot Embed Links; without it the report falls back to plain text |
-| Buttons no longer respond | They expire after three minutes; request the report again |
-| Someone else cannot use your page buttons | Controls belong to the requester; they can run their own statistics command |
-| Database is unavailable | Reports need the database; regular rolling can continue without statistics until it recovers |
-| Too many historical definition variations | Choose one game and a shorter date range |
-| Slash statistics are rate limited | Wait for the configured spam window or ask a moderator about its settings |
-| `/stats` is missing | Restart the updated bot, refresh Discord, and check its command registration logs |
-
-Reports are read-only: they do not change setup, delete history, send dddice
-rolls, or retrieve records from another server. Prefix reports are public in
-the response channel; the slash command is public by default and becomes
-private only when `private:true` is selected. No Manage Server permission or
-bot admin role is required to view statistics.
-
-Leaderboards show current server display names, never user IDs. Uncached
-members are looked up through Discord; departed/unavailable members have
-a descriptive placeholder rather than a numeric ID.
-
-All command output uses current server display names rather than Discord
-user IDs, including player filters, recent results, leaderboards, and CSV
-exports. CSV uses the `player_name` column. The database keeps IDs internally
-for accurate matching, but they are never included in user-facing player
-labels or exports. Departed/unavailable members get a descriptive label.
-Names are resolved when the report is requested and may change between
-exports; people with identical display names are not distinguished by ID.
+| Reports are plain text | Give the bot Embed Links |
+| Buttons no longer respond | They expire after three minutes; run the report again |
+| Database is unavailable | Reports need the database; regular rolling continues |
+| Too many historical definition variations | Choose a shorter date range |
+| `/stats` is missing or autocomplete is stale | Restart the updated bot and refresh Discord |
 
 ## Standard roll options
 

@@ -73,4 +73,4 @@ class RouterTests(unittest.IsolatedAsyncioTestCase):
                                    admit=Mock(return_value=True))
         await dispatch_message(self.message, store, services)
         embed = self.message.channel.send.call_args.kwargs['embed']
-        self.assertEqual(embed.title, 'Statistics commands')
+        self.assertEqual(embed.title, 'Dice stats help')
