@@ -12,8 +12,9 @@ MAX_ROLL_DICE = 10
 MAX_ROLL_SIDES = 100
 # Standard polyhedral dice forwarded to dddice; other sizes (d9, d100, ...) roll locally only.
 DDDICE_SIDES = {4, 6, 8, 10, 12, 20}
-DDDICE_THEMES = {'white': 'full-set-white-faces-on-black-mx9iij1m',
-                 'black': 'full-set-black-faces-on-white-mx9ih1dk'}
+# Keyed by die body color; the slugs name the face (number) color.
+DDDICE_THEMES = {'white': 'full-set-black-faces-on-white-mx9ih1dk',
+                 'black': 'full-set-white-faces-on-black-mx9iij1m'}
 DDDICE_DEFAULT_THEME = 'white'
 
 
