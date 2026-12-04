@@ -10,6 +10,28 @@ from statistics_commands import show_statistics
 
 MAX_ROLL_DICE = 10
 MAX_ROLL_SIDES = 100
+# Standard polyhedral dice forwarded to dddice; other sizes (d9, d100, ...) roll locally only.
+DDDICE_SIDES = {4, 6, 8, 10, 12, 20}
+DDDICE_THEMES = {'white': 'full-set-white-faces-on-black-mx9iij1m',
+                 'black': 'full-set-black-faces-on-white-mx9ih1dk'}
+DDDICE_DEFAULT_THEME = 'white'
+
+
+def split_theme(label):
+    """A leading `white`/`black` word picks the dddice theme; the rest stays the label."""
+    first, _, rest = label.partition(' ')
+    if first.lower() in DDDICE_THEMES:
+        return first.lower(), rest.strip()
+    return DDDICE_DEFAULT_THEME, label
+
+
+def dddice_dice(results, discarded, theme):
+    """Every physical die (kept, dropped, exploded) or None if any size has no dddice die."""
+    dice = results + discarded
+    if not dice or any(int(r['dice_type'][1:]) not in DDDICE_SIDES for r in dice):
+        return None
+    return [{'type': r['dice_type'], 'theme': DDDICE_THEMES[theme], 'value': int(r['face_id'])}
+            for r in dice]
 def roll_help():
     return (
         '**Roll help** - `!roll` or `!dice`\n'
@@ -94,6 +116,7 @@ async def roll(message, param):
     except ValueError as error:
         await message.channel.send(f'{error} Use !help roll for details.')
         return
+    theme, label = split_theme(label)
     total, detail, results, discarded, capped = standard_roll.evaluate(groups, threshold)
     for sign, value in modifiers:
         detail += f" {'+' if sign > 0 else '-'} {value}"
@@ -106,5 +129,9 @@ async def roll(message, param):
     await message.channel.send(f'**{name}** rolled **{total + modifier}{unit}**{label_text}: {detail}.{notice}')
     definition = {'sides': groups[0]['sides'], 'groups': groups, 'threshold': threshold,
                   'label': label, 'discarded': discarded}
-    return {'game': 'standard', 'command': 'roll', 'modifier': modifier,
-            'definition': definition, 'results': results}
+    roll_result = {'game': 'standard', 'command': 'roll', 'modifier': modifier,
+                   'definition': definition, 'results': results}
+    dice = dddice_dice(results, discarded, theme)
+    if dice is not None:
+        roll_result['dddice'] = dice
+    return roll_result

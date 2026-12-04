@@ -73,8 +73,10 @@ the selected weighted slot (starting at 1) is sent. For example, skulls use
 1, 2, or 3, and white shields use 4 or 5. `rollcolor` keeps its existing
 color selection and does not forward to dddice. All results in a roll
 must have theme mappings; otherwise forwarding reports a failure rather
-than sending incorrect dice. Standard numeric dice currently log statistics
-but have no dddice theme mapping. The original local outcome is sent to
+than sending incorrect dice. Standard `!roll` dice (d4, d6, d8, d10, d12,
+d20) forward using the white theme by default, or the black theme when the
+label starts with `black`; rolls including any other size (such as d9 or d100)
+roll normally but are not sent to dddice. The original local outcome is sent to
 DDDICE, so it does not reroll the dice. Modifiers appear in the roll label.
 
 Metadata is reloaded every 30 seconds. Numeric `values` currently populate

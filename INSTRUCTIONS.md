@@ -171,9 +171,10 @@ channel-specific room takes priority over the server default. Use the room
 slug rather than its URL. Save a replacement key through `/dddice-key` if
 credentials change.
 
-HeroQuest combat and movement dice have mappings. Standard `!roll` and other
-games without mappings still work in Discord and log statistics, but cannot
-yet be forwarded. Every requested dice type in a forwarded roll needs a
+HeroQuest combat and movement dice have mappings. Standard `!roll` forwards
+d4, d6, d8, d10, d12, and d20 (white theme by default; start the label with
+`black` for the black theme). Rolls with other sizes, and games without
+mappings, still work in Discord and log statistics but are not forwarded. Every requested dice type in a forwarded roll needs a
 matching dddice theme. A missing mapping reports a forwarding failure.
 
 The integration sends the already selected outcomes rather than generating
@@ -418,8 +419,10 @@ the selected weighted slot (starting at 1) is sent. For example, skulls use
 1, 2, or 3, and white shields use 4 or 5. `rollcolor` keeps its existing
 color selection and does not forward to dddice. All results in a roll
 must have theme mappings; otherwise forwarding reports a failure rather
-than sending incorrect dice. Standard numeric dice currently log statistics
-but have no dddice theme mapping. The original local outcome is sent to
+than sending incorrect dice. Standard `!roll` dice (d4, d6, d8, d10, d12,
+d20) forward using the white theme by default, or the black theme when the
+label starts with `black`; rolls including any other size (such as d9 or d100)
+roll normally but are not sent to dddice. The original local outcome is sent to
 DDDICE, so it does not reroll the dice. Modifiers appear in the roll label.
 
 Metadata is reloaded every 30 seconds. Numeric `values` currently populate
@@ -788,6 +791,7 @@ No database migration is needed. The bot needs Embed Links for report cards
 | Advantage / disadvantage | `!roll d20+5 adv` / `!roll d20 dis` | Roll two d20 and keep higher / lower |
 | Keep highest / lowest | `!roll 4d6kh3` / `!roll 4d6kl2` | Keep three highest / two lowest |
 | Labels | `!roll d20+5 Stealth` | Add a label, up to 80 characters, starting with a letter |
+| dddice theme | `!roll 2d6 black Attack` | Start the label with `white` (default) or `black` to pick the dddice dice; the word is not shown in the label |
 | Count successes | `!roll 6d6>=5` | Count kept dice showing at least five |
 | Exploding dice | `!roll 3d6!` | Roll again on a maximum; at most 20 extra dice per command |
 

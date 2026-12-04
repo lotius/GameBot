@@ -18,7 +18,10 @@ def encrypt_key(key):
 
 def dddice_payload(roll, destination):
     dice = []
-    for result in roll['results']:
+    if 'dddice' in roll:
+        # Standard !roll supplies every physical die, including dropped and exploded ones.
+        dice = [{'type': d['type'], 'theme': d['theme'], 'value': str(d['value'])} for d in roll['dddice']]
+    for result in roll['results'] if 'dddice' not in roll else []:
         mapping = result.get('dddice')
         if not mapping:
             continue

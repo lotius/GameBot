@@ -104,3 +104,45 @@ class AdvancedRollTests(unittest.IsolatedAsyncioTestCase):
         self.assertIn('**4**', text)
         self.assertIn('Test\\_\\*', text)
         self.assertEqual(result['results'][1]['values']['value'], -3)
+
+
+class DddiceRollTests(unittest.IsolatedAsyncioTestCase):
+    async def run_roll(self, expression, values):
+        message = SimpleNamespace(author=SimpleNamespace(name='Tester'), channel=SimpleNamespace(send=AsyncMock()))
+        with patch.object(commands.random, 'randint', side_effect=values):
+            result = await commands.roll(message, expression)
+        return message.channel.send.call_args.args[0], result
+
+    async def test_standard_dice_map_to_matching_dddice_types_with_white_default(self):
+        from roll_services import dddice_payload
+        for sides in (4, 6, 8, 10, 12, 20):
+            with self.subTest(sides=sides):
+                _, result = await self.run_roll(f'd{sides}', [sides])
+                payload = dddice_payload(result, 'room')
+                self.assertEqual(payload['dice'], [dict(type=f'd{sides}', theme=commands.DDDICE_THEMES['white'],
+                                                        value=str(sides))])
+
+    async def test_black_theme_keyword_is_removed_from_label(self):
+        text, result = await self.run_roll('2d6 + d8 black Attack', [2, 4, 7])
+        self.assertIn('(Attack)', text)
+        self.assertNotIn('black', text)
+        self.assertEqual({d['theme'] for d in result['dddice']}, {commands.DDDICE_THEMES['black']})
+        self.assertEqual([d['type'] for d in result['dddice']], ['d6', 'd6', 'd8'])
+        _, result = await self.run_roll('d6 White', [3])
+        self.assertEqual(result['definition']['label'], '')
+        self.assertEqual(result['dddice'][0]['theme'], commands.DDDICE_THEMES['white'])
+
+    async def test_dropped_and_success_dice_send_physical_faces(self):
+        _, result = await self.run_roll('d20 adv', [3, 17])
+        self.assertEqual(sorted(d['value'] for d in result['dddice']), [3, 17])
+        _, result = await self.run_roll('2d6>=5', [6, 2])
+        self.assertEqual(sorted(d['value'] for d in result['dddice']), [2, 6])
+
+    async def test_oddball_dice_roll_but_do_not_forward(self):
+        from roll_services import dddice_payload
+        for expression, values in [('d9', [5]), ('2d6 + d9', [1, 2, 3]), ('d100', [50])]:
+            with self.subTest(expression=expression):
+                text, result = await self.run_roll(expression, values)
+                self.assertIn('rolled', text)
+                self.assertNotIn('dddice', result)
+                self.assertIsNone(dddice_payload(result, 'room'))
