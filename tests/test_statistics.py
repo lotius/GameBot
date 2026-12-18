@@ -205,6 +205,8 @@ class StatisticsTests(unittest.IsolatedAsyncioTestCase):
             await tree.get_command('stats').callback(interaction, private=True)
         interaction.response.defer.assert_awaited_once_with(ephemeral=True)
         self.assertTrue(interaction.followup.send.call_args.kwargs['ephemeral'])
+        # The real followup.send raises TypeError on view=None; single-page reports must omit it.
+        self.assertNotIn(None, interaction.followup.send.call_args.kwargs.values())
 
     async def test_slash_autocomplete(self):
         client = discord.Client(intents=discord.Intents.default())

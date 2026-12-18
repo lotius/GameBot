@@ -612,6 +612,8 @@ def register_statistics_command(tree, store, services=None):
             def permissions_for(self, member):
                 return interaction.channel.permissions_for(member)
             async def send(self, content=None, **kwargs):
+                # followup.send rejects view=None (TypeError); omit unset arguments instead.
+                kwargs = {key: value for key, value in kwargs.items() if value is not None}
                 return await interaction.followup.send(content, ephemeral=private,
                     allowed_mentions=discord.AllowedMentions.none(), **kwargs)
         from types import SimpleNamespace
