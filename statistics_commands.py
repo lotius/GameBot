@@ -312,7 +312,7 @@ def table(rows, heading=None, aligns='<'):
     cells = ([heading] if heading else []) + rows
     columns = len(cells[0]) if cells else 0
     aligns = aligns + '>' * columns
-    widths = [min(18, max(len(str(row[i])) for row in cells)) for i in range(columns)]
+    widths = [min(30, max(len(str(row[i])) for row in cells)) for i in range(columns)]
 
     def line(row):
         out = []
@@ -441,7 +441,7 @@ def game_card(options, summary, rows):
             chance = odds.get(key, 0) / total
             lines.append((label(key[2]), f'{observed[key]:,}', f'{observed[key] / total:.1%}',
                           f'{chance:.1%}' if chance else '—'))
-        items.append(table(lines, ('Face', 'Count', 'Rolled', 'Expected')))
+        items.append(table(lines, ('Face', 'Count', 'Seen', 'Odds')))
     if totals:
         lines = [('Dice total' if name == 'value' else label(name), number(value), f'{value / count:.2f}')
                  for name, value in sorted(totals.items(), key=lambda item: (-item[1], item[0]))]
